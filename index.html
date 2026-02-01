@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="訪問報告">
+  <title>訪問先報告アプリ</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Noto Sans JP', sans-serif; }
+    html { -webkit-tap-highlight-color: transparent; }
+    .safe-area-bottom { padding-bottom: env(safe-area-inset-bottom, 16px); }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0ea5e9',
+            primaryDark: '#0284c7',
+            surface: '#1e293b',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen">
+  <div id="app" class="max-w-lg mx-auto min-h-screen flex flex-col safe-area-bottom">
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-10 bg-slate-900/95 backdrop-blur border-b border-slate-700">
+      <div class="flex items-center justify-between px-4 py-3">
+        <h1 class="text-lg font-bold">訪問先報告</h1>
+        <nav class="flex gap-2">
+          <button id="tab-report" class="tab-btn px-3 py-1.5 rounded-lg font-medium bg-primary text-white">
+            報告する
+          </button>
+          <button id="tab-history" class="tab-btn px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:bg-slate-800">
+            勤務表
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-6">
+      <!-- 報告タブ -->
+      <section id="report-section" class="space-y-6">
+        <form id="report-form" class="space-y-6">
+          <!-- 訪問先ドロップダウン -->
+          <div>
+            <label for="company" class="block text-sm font-medium text-slate-300 mb-2">訪問先（会社名）</label>
+            <select id="company" required
+              class="w-full h-14 px-4 rounded-xl bg-slate-800 border-2 border-slate-600 text-base font-medium
+                     focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none
+                     appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22%2394a3b8%22%3E%3Cpath%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222%22%20d%3D%22M19%209l-7%207-7-7%22%2F%3E%3C%2Fsvg%3E')] bg-[length:24px] bg-[right_12px_center] bg-no-repeat pr-12">
+              <option value="">選択してください</option>
+              <option value="株式会社A">株式会社A</option>
+              <option value="株式会社B">株式会社B</option>
+              <option value="株式会社C">株式会社C</option>
+              <option value="株式会社D">株式会社D</option>
+              <option value="株式会社E">株式会社E</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+
+          <!-- 日付 -->
+          <div>
+            <label for="date" class="block text-sm font-medium text-slate-300 mb-2">訪問日</label>
+            <input type="date" id="date" required
+              class="w-full h-14 px-4 rounded-xl bg-slate-800 border-2 border-slate-600 text-base
+                     focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none">
+          </div>
+
+          <!-- 報告内容 -->
+          <div>
+            <label for="report-content" class="block text-sm font-medium text-slate-300 mb-2">報告内容</label>
+            <textarea id="report-content" rows="6" placeholder="訪問内容、打ち合わせ内容などを記入してください"
+              class="w-full px-4 py-4 rounded-xl bg-slate-800 border-2 border-slate-600 text-base
+                     focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none resize-none
+                     placeholder-slate-500"></textarea>
+          </div>
+
+          <!-- 送信ボタン -->
+          <button type="submit" id="submit-btn"
+            class="w-full h-16 rounded-xl bg-primary hover:bg-primaryDark active:scale-[0.98]
+                   font-bold text-lg text-white shadow-lg shadow-primary/30
+                   transition-all duration-200 flex items-center justify-center gap-2">
+            <span id="submit-text">報告を送信</span>
+            <span id="submit-spinner" class="hidden">
+              <svg class="animate-spin h-6 w-6" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+              </svg>
+            </span>
+          </button>
+        </form>
+
+        <!-- 設定リンク -->
+        <div class="pt-4 border-t border-slate-700">
+          <button id="open-settings" class="text-slate-400 text-sm hover:text-primary flex items-center gap-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+            Googleスプレッドシート設定
+          </button>
+        </div>
+      </section>
+
+      <!-- 勤務表タブ -->
+      <section id="history-section" class="hidden">
+        <!-- 月選択 -->
+        <div class="mb-6">
+          <label for="month-select" class="block text-sm font-medium text-slate-300 mb-2">表示する月</label>
+          <input type="month" id="month-select"
+            class="w-full h-14 px-4 rounded-xl bg-slate-800 border-2 border-slate-600 text-base
+                   focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none">
+        </div>
+
+        <!-- データ一覧 -->
+        <div id="history-list" class="space-y-4">
+          <div id="history-empty" class="text-center py-12 text-slate-400">
+            データを読み込んでいます...
+          </div>
+          <div id="history-items" class="space-y-3 hidden"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="fixed bottom-24 left-4 right-4 mx-auto max-w-sm px-4 py-3 rounded-xl
+                            bg-slate-800 border border-slate-600 shadow-xl transform translate-y-20
+                            opacity-0 transition-all duration-300 pointer-events-none z-50"></div>
+  </div>
+
+  <!-- 設定モーダル -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="settings-backdrop"></div>
+    <div class="absolute inset-x-4 top-1/2 -translate-y-1/2 bg-slate-800 rounded-2xl p-6 max-h-[80vh] overflow-y-auto">
+      <h2 class="text-xl font-bold mb-4">Googleスプレッドシート設定</h2>
+      <p class="text-slate-400 text-sm mb-4">
+        Google Apps ScriptのWebアプリURLを入力してください。<br>
+        <a href="setup-guide.html" id="setup-guide-link" class="text-primary underline" target="_blank">設定手順を見る</a>
+      </p>
+      <div class="space-y-4">
+        <div>
+          <label for="script-url" class="block text-sm font-medium text-slate-300 mb-2">WebアプリURL</label>
+          <input type="url" id="script-url" placeholder="https://script.google.com/macros/s/xxx/exec"
+            class="w-full h-12 px-4 rounded-xl bg-slate-900 border-2 border-slate-600 text-base
+                   focus:border-primary focus:outline-none">
+          <p class="text-xs text-slate-500 mt-1">※ /exec で終わるURLを入力してください</p>
+        </div>
+        <button type="button" id="test-submit" class="w-full h-12 rounded-xl bg-slate-700 hover:bg-slate-600 font-medium text-sm">
+          送信テスト（結果を別タブで確認）
+        </button>
+        <div>
+          <label for="company-list" class="block text-sm font-medium text-slate-300 mb-2">訪問先リスト（改行区切り）</label>
+          <textarea id="company-list" rows="6" placeholder="株式会社A&#10;株式会社B&#10;株式会社C"
+            class="w-full px-4 py-3 rounded-xl bg-slate-900 border-2 border-slate-600 text-base
+                   focus:border-primary focus:outline-none resize-none placeholder-slate-500"></textarea>
+        </div>
+      </div>
+      <div class="flex gap-3 mt-6">
+        <button id="save-settings" class="flex-1 h-14 rounded-xl bg-primary hover:bg-primaryDark font-bold">
+          保存
+        </button>
+        <button id="close-settings" class="flex-1 h-14 rounded-xl bg-slate-700 hover:bg-slate-600 font-medium">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

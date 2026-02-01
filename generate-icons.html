@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>アイコン生成</title>
+</head>
+<body style="font-family:sans-serif;padding:20px;background:#1e293b;color:white;">
+  <h1>PWAアイコン生成</h1>
+  <p>このページを開き「アイコンを生成」をクリックすると、iconsフォルダに保存するPNGファイルがダウンロードされます。</p>
+  <button onclick="generateAll()" style="padding:12px 24px;background:#0ea5e9;color:white;border:none;border-radius:8px;cursor:pointer;font-size:16px;">
+    アイコンを生成
+  </button>
+  <canvas id="c" style="display:none"></canvas>
+  <script>
+    const sizes = [72, 96, 128, 144, 192, 512];
+    function drawIcon(ctx, size) {
+      const s = size;
+      ctx.fillStyle = '#0ea5e9';
+      ctx.beginPath();
+      const r = s * 0.2;
+      if (ctx.roundRect) {
+        ctx.roundRect(0, 0, s, s, r);
+      } else {
+        ctx.rect(0, 0, s, s);
+      }
+      ctx.fill();
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = s * 0.04;
+      ctx.stroke();
+      ctx.fillStyle = 'white';
+      ctx.font = `bold ${s * 0.4}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('訪問', s/2, s/2);
+    }
+    function generateAll() {
+      const canvas = document.getElementById('c');
+      const ctx = canvas.getContext('2d');
+      sizes.forEach(size => {
+        canvas.width = size;
+        canvas.height = size;
+        drawIcon(ctx, size);
+        const a = document.createElement('a');
+        a.download = `icon-${size}.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      });
+      alert('完了！ダウンロードしたファイルを icons フォルダに保存してください。');
+    }
+  </script>
+</body>
+</html>
